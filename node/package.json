@@ -1,0 +1,1 @@
+{"name":"northstar-weekly-equity","private":true,"scripts":{"bot":"node bot.mjs"},"type":"module"}
