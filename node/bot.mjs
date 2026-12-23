@@ -114,13 +114,24 @@ export function targetWeights(histories) {
 }
 
 // ---------------------------------------------------------------------------
-// Market hours: Mon-Fri 09:30-16:00 America/New_York
+// Market hours: Mon-Fri 09:30-16:00 America/New_York, except Dec 24,
+// which closes early at 13:00 ET (the race week includes that session).
 // ---------------------------------------------------------------------------
+
+// Session close in minutes after midnight ET for the given ET calendar
+// date parts ({ month, day } as numbers): 13:00 on Dec 24, 16:00 else.
+export function closeMinutesET(dateParts) {
+  const month = Number(dateParts && dateParts.month);
+  const day = Number(dateParts && dateParts.day);
+  return month === 12 && day === 24 ? 13 * 60 : 16 * 60;
+}
 
 export function isMarketOpen(now = new Date()) {
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "America/New_York",
     weekday: "short",
+    month: "2-digit",
+    day: "2-digit",
     hour: "2-digit",
     minute: "2-digit",
     hourCycle: "h23",
@@ -132,7 +143,11 @@ export function isMarketOpen(now = new Date()) {
   const weekday = get("weekday");
   if (weekday === "Sat" || weekday === "Sun") return false;
   const minutes = Number(get("hour")) * 60 + Number(get("minute"));
-  return minutes >= 9 * 60 + 30 && minutes < 16 * 60;
+  const close = closeMinutesET({
+    month: Number(get("month")),
+    day: Number(get("day")),
+  });
+  return minutes >= 9 * 60 + 30 && minutes < close;
 }
 
 // ---------------------------------------------------------------------------
